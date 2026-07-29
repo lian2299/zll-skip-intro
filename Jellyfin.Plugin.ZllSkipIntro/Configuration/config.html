@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <title>ZLL Skip Intro</title>
+</head>
+<body>
+<div data-role="page" class="page type-interior pluginConfigurationPage zllSkipIntroConfigurationPage">
+    <div data-role="content">
+        <div class="content-primary">
+            <div class="verticalSection verticalSection-extrabottompadding">
+                <div class="sectionTitleContainer flex align-items-center">
+                    <h2 class="sectionTitle">ZLL Skip Intro</h2>
+                </div>
+                <p class="fieldDescription">
+                    由管理员为整部电视剧、某一季或单集统一配置片头片尾。所有用户共享时间规则，
+                    插件不会分析音频，也不会修改媒体文件。
+                </p>
+            </div>
+
+            <form class="zllSkipIntroForm">
+                <input type="hidden" class="ruleId" />
+
+                <div class="verticalSection">
+                    <h3 class="sectionTitle">规则范围</h3>
+
+                    <div class="selectContainer">
+                        <select is="emby-select" class="scopeType" label="应用到">
+                            <option value="0">整部电视剧</option>
+                            <option value="1">某一季</option>
+                            <option value="2">单集例外</option>
+                        </select>
+                    </div>
+
+                    <div class="inputContainer seriesSearchContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="zllSeriesSearch">电视剧</label>
+                        <div class="seriesSearchControl">
+                            <span class="material-icons seriesSearchIcon" aria-hidden="true">search</span>
+                            <input id="zllSeriesSearch"
+                                   class="seriesSearchInput"
+                                   type="search"
+                                   placeholder="输入电视剧名称进行搜索"
+                                   autocomplete="off"
+                                   role="combobox"
+                                   aria-autocomplete="list"
+                                   aria-expanded="false"
+                                   aria-controls="zllSeriesSearchResults" />
+                            <button is="emby-button"
+                                    type="button"
+                                    class="seriesSearchClear hide"
+                                    title="清空搜索"
+                                    aria-label="清空搜索">
+                                <span class="material-icons" aria-hidden="true">close</span>
+                            </button>
+                        </div>
+                        <select class="seriesSelect hide" aria-hidden="true" tabindex="-1"></select>
+                        <div id="zllSeriesSearchResults"
+                             class="seriesSearchResults hide"
+                             role="listbox"
+                             aria-label="电视剧搜索结果"></div>
+                        <div class="seriesSearchStatus fieldDescription">输入剧名即可快速定位电视剧。</div>
+                    </div>
+
+                    <div class="selectContainer seasonContainer hide">
+                        <select is="emby-select" class="seasonSelect" label="季"></select>
+                    </div>
+
+                    <div class="selectContainer episodeContainer hide">
+                        <select is="emby-select" class="episodeSelect" label="单集"></select>
+                    </div>
+
+                    <div class="inputContainer editingScopeContainer hide">
+                        <input is="emby-input" class="editingScopeName" type="text" label="正在编辑" readonly />
+                        <div class="fieldDescription">编辑已有规则时范围不可更改；如需更换范围，请删除后新建。</div>
+                    </div>
+                </div>
+
+                <div class="verticalSection">
+                    <h3 class="sectionTitle">片头</h3>
+
+                    <div class="selectContainer">
+                        <select is="emby-select" class="introState" label="片头规则">
+                            <option value="0">继承上一级</option>
+                            <option value="1">设置片头</option>
+                            <option value="2">明确不跳过片头</option>
+                        </select>
+                    </div>
+
+                    <div class="introFields hide">
+                        <div class="inputContainer">
+                            <input is="emby-input" class="introStart" type="text" label="片头开始" placeholder="00:00:00" />
+                        </div>
+                        <div class="inputContainer">
+                            <input is="emby-input" class="introEnd" type="text" label="片头结束" placeholder="00:01:30" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="verticalSection">
+                    <h3 class="sectionTitle">片尾</h3>
+
+                    <div class="selectContainer">
+                        <select is="emby-select" class="outroState" label="片尾规则">
+                            <option value="0">继承上一级</option>
+                            <option value="1">设置片尾</option>
+                            <option value="2">明确不跳过片尾</option>
+                        </select>
+                    </div>
+
+                    <div class="outroFields hide">
+                        <div class="selectContainer">
+                            <select is="emby-select" class="outroStartMode" label="片尾开始方式">
+                                <option value="0">从视频开头计算</option>
+                                <option value="1">距离视频结束</option>
+                            </select>
+                        </div>
+                        <div class="inputContainer">
+                            <input is="emby-input" class="outroStart" type="text" label="片尾开始" placeholder="00:42:00" />
+                            <div class="fieldDescription outroStartHelp">
+                                输入视频中的绝对时间，例如 00:42:00；片尾结束固定为视频结束。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="verticalSection">
+                    <button is="emby-button" type="submit" data-theme="b" class="raised button-submit block">
+                        <span>保存并刷新片段</span>
+                    </button>
+                    <button is="emby-button" type="button" class="raised block newRuleButton">
+                        <span>新建规则</span>
+                    </button>
+                </div>
+            </form>
+
+            <div class="verticalSection">
+                <h3 class="sectionTitle">已有规则</h3>
+                <div class="rulesEmpty fieldDescription hide">尚未配置任何规则。</div>
+                <div class="rulesList"></div>
+            </div>
+
+            <div class="verticalSection">
+                <div class="statusMessage fieldDescription"></div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .zllSkipIntroConfigurationPage .rulesList {
+            display: grid;
+            gap: .75em;
+        }
+
+        .zllSkipIntroConfigurationPage .ruleCard {
+            padding: 1em;
+            border-radius: .35em;
+            background: rgba(255, 255, 255, .06);
+        }
+
+        .zllSkipIntroConfigurationPage .ruleTitle {
+            font-weight: 600;
+            margin-bottom: .4em;
+        }
+
+        .zllSkipIntroConfigurationPage .ruleSummary {
+            opacity: .8;
+            line-height: 1.55;
+        }
+
+        .zllSkipIntroConfigurationPage .ruleActions {
+            display: flex;
+            gap: .6em;
+            margin-top: .8em;
+        }
+
+        .zllSkipIntroConfigurationPage .ruleActions button {
+            margin: 0;
+        }
+
+        .zllSkipIntroConfigurationPage .statusMessage {
+            min-height: 1.5em;
+        }
+
+        .zllSkipIntroConfigurationPage .seriesSearchContainer {
+            position: relative;
+        }
+
+        .zllSkipIntroConfigurationPage .seriesSearchControl {
+            display: flex;
+            align-items: center;
+            min-height: 2.75em;
+            border: .07em solid rgba(255, 255, 255, .35);
+            border-radius: .2em;
+            background: rgba(0, 0, 0, .2);
+        }
+
+        .zllSkipIntroConfigurationPage .seriesSearchControl:focus-within {
+            border-color: #00a4dc;
+            box-shadow: 0 0 0 .08em #00a4dc;
+        }
+
+        .zllSkipIntroConfigurationPage .seriesSearchIcon {
+            margin-left: .7em;
+            opacity: .7;
+        }
+
+        .zllSkipIntroConfigurationPage .seriesSearchInput {
+            flex: 1;
+            min-width: 0;
+            padding: .65em .7em;
+            border: 0;
+            outline: 0;
+            color: inherit;
+            background: transparent;
+            font: inherit;
+        }
+
+        .zllSkipIntroConfigurationPage .seriesSearchInput::-webkit-search-cancel-button {
+            display: none;
+        }
+
+        .zllSkipIntroConfigurationPage .seriesSearchClear {
+            width: 2.5em;
+            min-width: 2.5em;
+            height: 2.5em;
+            margin: 0 .15em 0 0;
+            padding: 0;
+            border: 0;
+            background: transparent;
+        }
+
+        .zllSkipIntroConfigurationPage .seriesSearchResults {
+            position: absolute;
+            z-index: 20;
+            right: 0;
+            left: 0;
+            max-height: 20em;
+            margin-top: .25em;
+            overflow-y: auto;
+            border: .07em solid rgba(255, 255, 255, .2);
+            border-radius: .25em;
+            background: #202124;
+            box-shadow: 0 .4em 1.2em rgba(0, 0, 0, .45);
+        }
+
+        .zllSkipIntroConfigurationPage .seriesSearchResult {
+            display: block;
+            width: 100%;
+            margin: 0;
+            padding: .8em 1em;
+            border: 0;
+            border-bottom: .07em solid rgba(255, 255, 255, .08);
+            color: inherit;
+            background: transparent;
+            text-align: left;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .zllSkipIntroConfigurationPage .seriesSearchResult:hover,
+        .zllSkipIntroConfigurationPage .seriesSearchResult.isHighlighted {
+            background: rgba(0, 164, 220, .2);
+        }
+
+        .zllSkipIntroConfigurationPage .seriesSearchNoResults {
+            padding: 1em;
+            opacity: .75;
+        }
+    </style>
+
+    <script type="text/javascript">
+        (function () {
+            const pluginId = '44053513-f10a-447d-9fd4-3520c3802e87';
+            const page = document.querySelector('.zllSkipIntroConfigurationPage');
+            const form = page.querySelector('.zllSkipIntroForm');
+            const elements = {
+                ruleId: page.querySelector('.ruleId'),
+                scopeType: page.querySelector('.scopeType'),
+                seriesSearchContainer: page.querySelector('.seriesSearchContainer'),
+                seriesSearchInput: page.querySelector('.seriesSearchInput'),
+                seriesSearchClear: page.querySelector('.seriesSearchClear'),
+                seriesSearchResults: page.querySelector('.seriesSearchResults'),
+                seriesSearchStatus: page.querySelector('.seriesSearchStatus'),
+                seriesSelect: page.querySelector('.seriesSelect'),
+                seasonContainer: page.querySelector('.seasonContainer'),
+                seasonSelect: page.querySelector('.seasonSelect'),
+                episodeContainer: page.querySelector('.episodeContainer'),
+                episodeSelect: page.querySelector('.episodeSelect'),
+                editingScopeContainer: page.querySelector('.editingScopeContainer'),
+                editingScopeName: page.querySelector('.editingScopeName'),
+                introState: page.querySelector('.introState'),
+                introFields: page.querySelector('.introFields'),
+                introStart: page.querySelector('.introStart'),
+                introEnd: page.querySelector('.introEnd'),
+                outroState: page.querySelector('.outroState'),
+                outroFields: page.querySelector('.outroFields'),
+                outroStartMode: page.querySelector('.outroStartMode'),
+                outroStart: page.querySelector('.outroStart'),
+                outroStartHelp: page.querySelector('.outroStartHelp'),
+                newRuleButton: page.querySelector('.newRuleButton'),
+                rulesEmpty: page.querySelector('.rulesEmpty'),
+                rulesList: page.querySelector('.rulesList'),
+                statusMessage: page.querySelector('.statusMessage')
+            };
+
+            let configuration = null;
+            let allSeries = [];
+            let filteredSeries = [];
+            let highlightedSeriesIndex = -1;
+            const scopeTypeNames = ['Series', 'Season', 'Episode'];
+            const ruleStateNames = ['Inherit', 'Enabled', 'Disabled'];
+            const outroModeNames = ['Absolute', 'FromEnd'];
+
+            function enumNumber(value, names) {
+                const numeric = Number(value);
+                if (Number.isFinite(numeric)) {
+                    return numeric;
+                }
+
+                return names.indexOf(String(value));
+            }
+
+            function setStatus(message) {
+                elements.statusMessage.textContent = message || '';
+            }
+
+            function escapeHtml(value) {
+                const node = document.createElement('div');
+                node.textContent = value == null ? '' : String(value);
+                return node.innerHTML;
+            }
+
+            function parseTime(value) {
+                const text = String(value || '').trim();
+                if (!text) {
+                    return NaN;
+                }
+
+                const parts = text.split(':').map(Number);
+                if (parts.some(function (part) { return !Number.isFinite(part) || part < 0; })
+                    || parts.length < 1
+                    || parts.length > 3) {
+                    return NaN;
+                }
+
+                if (parts.length === 3) {
+                    return (parts[0] * 3600) + (parts[1] * 60) + parts[2];
+                }
+
+                if (parts.length === 2) {
+                    return (parts[0] * 60) + parts[1];
+                }
+
+                return parts[0];
+            }
+
+            function formatTime(totalSeconds) {
+                const value = Math.max(0, Number(totalSeconds) || 0);
+                const hours = Math.floor(value / 3600);
+                const minutes = Math.floor((value % 3600) / 60);
+                const seconds = Math.round((value % 60) * 1000) / 1000;
+                const secondsText = Number.isInteger(seconds)
+                    ? String(seconds).padStart(2, '0')
+                    : seconds.toFixed(3).replace(/0+$/, '').padStart(2, '0');
+                return String(hours).padStart(2, '0')
+                    + ':' + String(minutes).padStart(2, '0')
+                    + ':' + secondsText;
+            }
+
+            function stateText(state, start, end) {
+                const stateNumber = enumNumber(state, ruleStateNames);
+                if (stateNumber === 0) {
+                    return '继承';
+                }
+
+                if (stateNumber === 2) {
+                    return '不跳过';
+                }
+
+                return formatTime(start) + ' → ' + formatTime(end);
+            }
+
+            function scopeTypeText(scopeType) {
+                return ['整剧', '季', '单集'][enumNumber(scopeType, scopeTypeNames)] || '未知';
+            }
+
+            function updateVisibility() {
+                const editing = Boolean(elements.ruleId.value);
+                const scopeType = Number(elements.scopeType.value);
+                elements.seriesSearchContainer.classList.toggle('hide', editing);
+                elements.seasonContainer.classList.toggle('hide', editing || scopeType < 1);
+                elements.episodeContainer.classList.toggle('hide', editing || scopeType < 2);
+                elements.editingScopeContainer.classList.toggle('hide', !editing);
+                elements.introFields.classList.toggle('hide', Number(elements.introState.value) !== 1);
+                elements.outroFields.classList.toggle('hide', Number(elements.outroState.value) !== 1);
+                elements.outroStartHelp.textContent = Number(elements.outroStartMode.value) === 1
+                    ? '输入距离视频结束的时长，例如 00:01:30；每集会按自己的总时长计算。'
+                    : '输入视频中的绝对时间，例如 00:42:00；片尾结束固定为视频结束。';
+            }
+
+            function fillSelect(select, items, placeholder) {
+                const options = ['<option value="">' + escapeHtml(placeholder) + '</option>'];
+                (items || []).forEach(function (item) {
+                    options.push(
+                        '<option value="' + escapeHtml(item.Id) + '">'
+                        + escapeHtml(item.Name || item.Id)
+                        + '</option>');
+                });
+                select.innerHTML = options.join('');
+            }
+
+            function normalizeSearchText(value) {
+                return String(value || '').trim().toLocaleLowerCase();
+            }
+
+            function closeSeriesResults() {
+                elements.seriesSearchResults.classList.add('hide');
+                elements.seriesSearchInput.setAttribute('aria-expanded', 'false');
+                highlightedSeriesIndex = -1;
+            }
+
+            function renderSeriesResults() {
+                if (!filteredSeries.length) {
+                    elements.seriesSearchResults.innerHTML =
+                        '<div class="seriesSearchNoResults">没有找到匹配的电视剧。</div>';
+                } else {
+                    elements.seriesSearchResults.innerHTML = filteredSeries.map(function (item, index) {
+                        const highlighted = index === highlightedSeriesIndex
+                            ? ' isHighlighted'
+                            : '';
+                        return '<button type="button" role="option" class="seriesSearchResult'
+                            + highlighted + '" data-series-id="' + escapeHtml(item.Id)
+                            + '" aria-selected="' + (index === highlightedSeriesIndex) + '">'
+                            + escapeHtml(item.Name || item.Id) + '</button>';
+                    }).join('');
+                }
+
+                elements.seriesSearchResults.querySelectorAll('.seriesSearchResult')
+                    .forEach(function (button) {
+                        button.addEventListener('mousedown', function (event) {
+                            event.preventDefault();
+                        });
+                        button.addEventListener('click', function () {
+                            selectSeries(button.dataset.seriesId);
+                        });
+                    });
+
+                elements.seriesSearchResults.classList.remove('hide');
+                elements.seriesSearchInput.setAttribute('aria-expanded', 'true');
+            }
+
+            function filterSeries() {
+                const query = normalizeSearchText(elements.seriesSearchInput.value);
+                if (!query) {
+                    filteredSeries = [];
+                    elements.seriesSearchStatus.textContent = '输入剧名即可快速定位电视剧。';
+                    closeSeriesResults();
+                    return;
+                }
+
+                const matchingSeries = allSeries
+                    .filter(function (item) {
+                        return normalizeSearchText(item.Name).includes(query);
+                    })
+                    .sort(function (left, right) {
+                        const leftName = normalizeSearchText(left.Name);
+                        const rightName = normalizeSearchText(right.Name);
+                        const leftStarts = leftName.startsWith(query) ? 0 : 1;
+                        const rightStarts = rightName.startsWith(query) ? 0 : 1;
+                        return leftStarts - rightStarts
+                            || leftName.localeCompare(rightName, 'zh-CN');
+                    });
+                filteredSeries = matchingSeries.slice(0, 50);
+
+                highlightedSeriesIndex = filteredSeries.length ? 0 : -1;
+                elements.seriesSearchStatus.textContent = filteredSeries.length
+                    ? '找到 ' + matchingSeries.length + ' 部电视剧。'
+                        + (matchingSeries.length > filteredSeries.length
+                            ? ' 当前显示前 50 部，继续输入可缩小范围。'
+                            : '')
+                    : '没有找到匹配的电视剧。';
+                renderSeriesResults();
+            }
+
+            function selectSeries(seriesId) {
+                const item = allSeries.find(function (candidate) {
+                    return candidate.Id === seriesId;
+                });
+                if (!item) {
+                    return;
+                }
+
+                elements.seriesSelect.value = item.Id;
+                elements.seriesSearchInput.value = item.Name || item.Id;
+                elements.seriesSearchClear.classList.remove('hide');
+                elements.seriesSearchStatus.textContent = '已选择：' + (item.Name || item.Id);
+                closeSeriesResults();
+                loadSeasons(item.Id);
+            }
+
+            function clearSeriesSelection(focusInput) {
+                elements.seriesSelect.value = '';
+                elements.seriesSearchInput.value = '';
+                elements.seriesSearchClear.classList.add('hide');
+                elements.seriesSearchStatus.textContent = '输入剧名即可快速定位电视剧。';
+                fillSelect(elements.seasonSelect, [], '请先选择电视剧');
+                fillSelect(elements.episodeSelect, [], '请先选择季');
+                closeSeriesResults();
+                if (focusInput) {
+                    elements.seriesSearchInput.focus();
+                }
+            }
+
+            async function loadSeries() {
+                const result = await ApiClient.getItems(ApiClient.getCurrentUserId(), {
+                    IncludeItemTypes: 'Series',
+                    Recursive: true,
+                    SortBy: 'SortName',
+                    SortOrder: 'Ascending',
+                    Fields: 'SortName'
+                });
+                allSeries = result.Items || [];
+                fillSelect(elements.seriesSelect, allSeries, '请选择电视剧');
+                fillSelect(elements.seasonSelect, [], '请先选择电视剧');
+                fillSelect(elements.episodeSelect, [], '请先选择季');
+                elements.seriesSearchStatus.textContent = '已加载 ' + allSeries.length
+                    + ' 部电视剧，输入剧名即可搜索。';
+            }
+
+            async function loadSeasons(seriesId) {
+                fillSelect(elements.seasonSelect, [], '正在加载');
+                fillSelect(elements.episodeSelect, [], '请先选择季');
+                if (!seriesId) {
+                    fillSelect(elements.seasonSelect, [], '请先选择电视剧');
+                    return;
+                }
+
+                const result = await ApiClient.getItems(ApiClient.getCurrentUserId(), {
+                    ParentId: seriesId,
+                    IncludeItemTypes: 'Season',
+                    Recursive: false,
+                    SortBy: 'IndexNumber',
+                    SortOrder: 'Ascending'
+                });
+                fillSelect(elements.seasonSelect, result.Items, '请选择季');
+            }
+
+            async function loadEpisodes(seasonId) {
+                fillSelect(elements.episodeSelect, [], '正在加载');
+                if (!seasonId) {
+                    fillSelect(elements.episodeSelect, [], '请先选择季');
+                    return;
+                }
+
+                const result = await ApiClient.getItems(ApiClient.getCurrentUserId(), {
+                    ParentId: seasonId,
+                    IncludeItemTypes: 'Episode',
+                    Recursive: false,
+                    SortBy: 'IndexNumber',
+                    SortOrder: 'Ascending',
+                    Fields: 'IndexNumber,ParentIndexNumber'
+                });
+                fillSelect(elements.episodeSelect, result.Items, '请选择单集');
+            }
+
+            function getSelectedScope() {
+                const scopeType = Number(elements.scopeType.value);
+                const select = scopeType === 0
+                    ? elements.seriesSelect
+                    : scopeType === 1
+                        ? elements.seasonSelect
+                        : elements.episodeSelect;
+                const option = select.options[select.selectedIndex];
+                return {
+                    ScopeType: scopeType,
+                    ScopeId: select.value,
+                    ScopeName: option && option.textContent ? option.textContent : ''
+                };
+            }
+
+            function resetForm() {
+                form.reset();
+                elements.ruleId.value = '';
+                elements.editingScopeName.value = '';
+                clearSeriesSelection(false);
+                elements.scopeType.value = '0';
+                elements.introState.value = '1';
+                elements.introStart.value = '00:00:00';
+                elements.introEnd.value = '00:01:30';
+                elements.outroState.value = '1';
+                elements.outroStartMode.value = '1';
+                elements.outroStart.value = '00:01:30';
+                setStatus('');
+                updateVisibility();
+            }
+
+            function renderRules() {
+                const rules = (configuration && configuration.Rules) || [];
+                elements.rulesEmpty.classList.toggle('hide', rules.length !== 0);
+                elements.rulesList.innerHTML = rules.map(function (rule) {
+                    const intro = stateText(
+                        rule.IntroState,
+                        rule.IntroStartSeconds,
+                        rule.IntroEndSeconds);
+                    let outro = '继承';
+                    const outroState = enumNumber(rule.OutroState, ruleStateNames);
+                    if (outroState === 2) {
+                        outro = '不跳过';
+                    } else if (outroState === 1) {
+                        outro = enumNumber(rule.OutroStartMode, outroModeNames) === 1
+                            ? '距离结尾 ' + formatTime(rule.OutroStartSeconds)
+                            : formatTime(rule.OutroStartSeconds) + ' → 视频结束';
+                    }
+
+                    return '<div class="ruleCard">'
+                        + '<div class="ruleTitle">[' + scopeTypeText(rule.ScopeType) + '] '
+                        + escapeHtml(rule.ScopeName || rule.ScopeId) + '</div>'
+                        + '<div class="ruleSummary">片头：' + escapeHtml(intro)
+                        + '<br>片尾：' + escapeHtml(outro) + '</div>'
+                        + '<div class="ruleActions">'
+                        + '<button is="emby-button" type="button" class="raised editRule" data-id="'
+                        + escapeHtml(rule.Id) + '"><span>编辑</span></button>'
+                        + '<button is="emby-button" type="button" class="raised deleteRule" data-id="'
+                        + escapeHtml(rule.Id) + '"><span>删除</span></button>'
+                        + '</div></div>';
+                }).join('');
+
+                elements.rulesList.querySelectorAll('.editRule').forEach(function (button) {
+                    button.addEventListener('click', function () {
+                        editRule(button.dataset.id);
+                    });
+                });
+                elements.rulesList.querySelectorAll('.deleteRule').forEach(function (button) {
+                    button.addEventListener('click', function () {
+                        deleteRule(button.dataset.id);
+                    });
+                });
+            }
+
+            function editRule(id) {
+                const rule = ((configuration && configuration.Rules) || [])
+                    .find(function (candidate) { return candidate.Id === id; });
+                if (!rule) {
+                    return;
+                }
+
+                elements.ruleId.value = rule.Id;
+                elements.scopeType.value = String(enumNumber(rule.ScopeType, scopeTypeNames));
+                elements.editingScopeName.value = '[' + scopeTypeText(rule.ScopeType) + '] '
+                    + (rule.ScopeName || rule.ScopeId);
+                elements.introState.value = String(enumNumber(rule.IntroState, ruleStateNames));
+                elements.introStart.value = formatTime(rule.IntroStartSeconds);
+                elements.introEnd.value = formatTime(rule.IntroEndSeconds);
+                elements.outroState.value = String(enumNumber(rule.OutroState, ruleStateNames));
+                elements.outroStartMode.value = String(enumNumber(rule.OutroStartMode, outroModeNames));
+                elements.outroStart.value = formatTime(rule.OutroStartSeconds);
+                updateVisibility();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            async function refreshScope(rule) {
+                return ApiClient.ajax({
+                    type: 'POST',
+                    url: ApiClient.getUrl('ZllSkipIntro/Refresh'),
+                    data: JSON.stringify({
+                        ScopeType: enumNumber(rule.ScopeType, scopeTypeNames),
+                        ScopeId: rule.ScopeId
+                    }),
+                    contentType: 'application/json',
+                    dataType: 'json'
+                });
+            }
+
+            async function saveConfiguration() {
+                await ApiClient.updatePluginConfiguration(pluginId, configuration);
+            }
+
+            async function deleteRule(id) {
+                const rule = ((configuration && configuration.Rules) || [])
+                    .find(function (candidate) { return candidate.Id === id; });
+                if (!rule || !window.confirm('确定删除“' + rule.ScopeName + '”的规则吗？')) {
+                    return;
+                }
+
+                Dashboard.showLoadingMsg();
+                try {
+                    configuration.Rules = configuration.Rules
+                        .filter(function (candidate) { return candidate.Id !== id; });
+                    await saveConfiguration();
+                    const result = await refreshScope(rule);
+                    renderRules();
+                    resetForm();
+                    setStatus('规则已删除，已刷新 '
+                        + Number(result && result.RefreshedCount || 0) + ' 集。');
+                } catch (error) {
+                    console.error(error);
+                    setStatus('删除失败，请查看 Jellyfin 日志。');
+                } finally {
+                    Dashboard.hideLoadingMsg();
+                }
+            }
+
+            function validateRule(rule) {
+                if (!rule.ScopeId) {
+                    throw new Error('请选择规则范围。');
+                }
+
+                if (Number(rule.IntroState) === 1
+                    && (!Number.isFinite(rule.IntroStartSeconds)
+                        || !Number.isFinite(rule.IntroEndSeconds)
+                        || rule.IntroStartSeconds < 0
+                        || rule.IntroEndSeconds <= rule.IntroStartSeconds)) {
+                    throw new Error('片头结束时间必须晚于片头开始时间。');
+                }
+
+                if (Number(rule.OutroState) === 1
+                    && (!Number.isFinite(rule.OutroStartSeconds)
+                        || rule.OutroStartSeconds < 0)) {
+                    throw new Error('请输入有效的片尾开始时间。');
+                }
+            }
+
+            async function submitRule(event) {
+                event.preventDefault();
+
+                const existingId = elements.ruleId.value;
+                const existing = existingId
+                    ? configuration.Rules.find(function (rule) { return rule.Id === existingId; })
+                    : null;
+                const selectedScope = existing || getSelectedScope();
+                const rule = {
+                    Id: existingId || (window.crypto && crypto.randomUUID
+                        ? crypto.randomUUID()
+                        : String(Date.now()) + '-0000-4000-8000-000000000000'),
+                    ScopeType: enumNumber(selectedScope.ScopeType, scopeTypeNames),
+                    ScopeId: selectedScope.ScopeId,
+                    ScopeName: selectedScope.ScopeName,
+                    IntroState: Number(elements.introState.value),
+                    IntroStartSeconds: parseTime(elements.introStart.value),
+                    IntroEndSeconds: parseTime(elements.introEnd.value),
+                    OutroState: Number(elements.outroState.value),
+                    OutroStartMode: Number(elements.outroStartMode.value),
+                    OutroStartSeconds: parseTime(elements.outroStart.value)
+                };
+
+                try {
+                    validateRule(rule);
+                } catch (error) {
+                    setStatus(error.message);
+                    return false;
+                }
+
+                Dashboard.showLoadingMsg();
+                try {
+                    const duplicateIndex = configuration.Rules.findIndex(function (candidate) {
+                        return candidate.Id === rule.Id
+                            || (enumNumber(candidate.ScopeType, scopeTypeNames) === rule.ScopeType
+                                && candidate.ScopeId === rule.ScopeId);
+                    });
+                    if (duplicateIndex >= 0) {
+                        rule.Id = configuration.Rules[duplicateIndex].Id;
+                        configuration.Rules[duplicateIndex] = rule;
+                    } else {
+                        configuration.Rules.push(rule);
+                    }
+
+                    await saveConfiguration();
+                    const result = await refreshScope(rule);
+                    renderRules();
+                    resetForm();
+                    const failed = (result && result.FailedItemIds || []).length;
+                    setStatus('规则已保存，已刷新 '
+                        + Number(result && result.RefreshedCount || 0)
+                        + ' 集' + (failed ? '，失败 ' + failed + ' 集。' : '。'));
+                } catch (error) {
+                    console.error(error);
+                    setStatus('保存失败，请查看浏览器控制台和 Jellyfin 日志。');
+                } finally {
+                    Dashboard.hideLoadingMsg();
+                }
+
+                return false;
+            }
+
+            async function loadPage() {
+                Dashboard.showLoadingMsg();
+                try {
+                    configuration = await ApiClient.getPluginConfiguration(pluginId);
+                    configuration.Rules = configuration.Rules || [];
+                    await loadSeries();
+                    resetForm();
+                    renderRules();
+                } catch (error) {
+                    console.error(error);
+                    setStatus('加载配置失败，请查看 Jellyfin 日志。');
+                } finally {
+                    Dashboard.hideLoadingMsg();
+                }
+            }
+
+            elements.scopeType.addEventListener('change', updateVisibility);
+            elements.seriesSearchInput.addEventListener('input', function () {
+                elements.seriesSelect.value = '';
+                elements.seriesSearchClear.classList.toggle(
+                    'hide',
+                    !elements.seriesSearchInput.value);
+                fillSelect(elements.seasonSelect, [], '请先选择电视剧');
+                fillSelect(elements.episodeSelect, [], '请先选择季');
+                filterSeries();
+            });
+            elements.seriesSearchInput.addEventListener('focus', function () {
+                if (elements.seriesSearchInput.value) {
+                    filterSeries();
+                }
+            });
+            elements.seriesSearchInput.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    closeSeriesResults();
+                    return;
+                }
+
+                if (event.key !== 'ArrowDown'
+                    && event.key !== 'ArrowUp'
+                    && event.key !== 'Enter') {
+                    return;
+                }
+
+                const resultsWereHidden =
+                    elements.seriesSearchResults.classList.contains('hide');
+                if (resultsWereHidden) {
+                    filterSeries();
+                }
+
+                if (!filteredSeries.length) {
+                    return;
+                }
+
+                event.preventDefault();
+                if (resultsWereHidden && event.key !== 'Enter') {
+                    return;
+                }
+
+                if (event.key === 'ArrowDown') {
+                    highlightedSeriesIndex = Math.min(
+                        filteredSeries.length - 1,
+                        highlightedSeriesIndex + 1);
+                    renderSeriesResults();
+                } else if (event.key === 'ArrowUp') {
+                    highlightedSeriesIndex = Math.max(0, highlightedSeriesIndex - 1);
+                    renderSeriesResults();
+                } else if (event.key === 'Enter' && highlightedSeriesIndex >= 0) {
+                    selectSeries(filteredSeries[highlightedSeriesIndex].Id);
+                }
+            });
+            elements.seriesSearchClear.addEventListener('click', function () {
+                clearSeriesSelection(true);
+            });
+            elements.seasonSelect.addEventListener('change', function () {
+                loadEpisodes(elements.seasonSelect.value);
+            });
+            elements.introState.addEventListener('change', updateVisibility);
+            elements.outroState.addEventListener('change', updateVisibility);
+            elements.outroStartMode.addEventListener('change', updateVisibility);
+            elements.newRuleButton.addEventListener('click', resetForm);
+            form.addEventListener('submit', submitRule);
+            page.addEventListener('pageshow', loadPage);
+            document.addEventListener('click', function (event) {
+                if (!elements.seriesSearchContainer.contains(event.target)) {
+                    closeSeriesResults();
+                }
+            });
+        }());
+    </script>
+</div>
+</body>
+</html>

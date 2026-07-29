@@ -1,0 +1,16 @@
+name: "ZLL Skip Intro"
+guid: "44053513-f10a-447d-9fd4-3520c3802e87"
+version: 1
+targetAbi: "10.11.0.0"
+framework: "net9.0"
+owner: "ZLL"
+overview: "Manually configure shared intro and outro segments for TV series."
+description: >
+  Configure intro and outro timestamps once in the Jellyfin administration
+  dashboard and publish them as native Jellyfin media segments for every user.
+category: "General"
+artifacts:
+  - "Jellyfin.Plugin.ZllSkipIntro.dll"
+changelog: |-
+  - Initial implementation for Jellyfin 10.11.
+

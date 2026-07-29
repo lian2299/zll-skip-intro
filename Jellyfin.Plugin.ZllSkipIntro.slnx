@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Jellyfin.Plugin.ZllSkipIntro/Jellyfin.Plugin.ZllSkipIntro.csproj" />
+  <Project Path="Jellyfin.Plugin.ZllSkipIntro.Tests/Jellyfin.Plugin.ZllSkipIntro.Tests.csproj" />
+</Solution>
+
